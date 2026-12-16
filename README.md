@@ -111,3 +111,7 @@ npm run test:e2e
    docker compose exec amazoo npm run db:seed
    ```
 6. Configure real bank accounts and production gateway credentials inside `/admin/settings/payments` before flipping providers from `SANDBOX` / `UNCONFIGURED` to `PRODUCTION`.
+
+## License
+
+[Apache-2.0](LICENSE).
