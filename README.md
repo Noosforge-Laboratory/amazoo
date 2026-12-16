@@ -1,6 +1,16 @@
 # Amazoo — Full-Stack E-Commerce Platform
 
+**English** · [Tiếng Việt](README.vi.md)
+
 Amazoo is an Amazon-inspired online marketplace and operations platform built with Next.js 15, TypeScript, Tailwind CSS, Drizzle ORM, and PostgreSQL. It delivers an authentic end-to-end commerce workflow spanning storefront browsing, guest-to-user cart merging, idempotent server-verified checkout, Visa/Mastercard/Napas card gateway & PayQR payment adapters, atomic SKU inventory locking, RBAC administration, and live operational monitoring.
+
+![Storefront home page](docs/images/amazoo-home.jpg)
+
+| Product | Checkout | Admin |
+|---|---|---|
+| ![Product page](docs/images/amazoo-product.jpg) | ![Checkout](docs/images/amazoo-checkout.jpg) | ![Admin dashboard](docs/images/amazoo-admin.jpg) |
+
+Screenshots use the seeded demo data. Amazoo is a learning project and is not affiliated with Amazon.
 
 ---
 
