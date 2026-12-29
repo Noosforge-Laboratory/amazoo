@@ -1,8 +1,41 @@
-# Amazoo — Full-Stack E-Commerce Platform
+<a id="top"></a>
 
-**English** · [Tiếng Việt](README.vi.md)
+<div align="center">
 
-Amazoo is an Amazon-inspired online marketplace and operations platform built with Next.js 15, TypeScript, Tailwind CSS, Drizzle ORM, and PostgreSQL. It delivers an authentic end-to-end commerce workflow spanning storefront browsing, guest-to-user cart merging, idempotent server-verified checkout, Visa/Mastercard/Napas card gateway & PayQR payment adapters, atomic SKU inventory locking, RBAC administration, and live operational monitoring.
+<img src="src/app/icon.png" width="96" alt="Amazoo">
+
+<h1>Amazoo</h1>
+
+<p><b>A complete demo store where NoosGuard is tried out</b></p>
+
+<p>From browsing, cart and checkout to administration and live operations.<br>A learning project, not affiliated with Amazon.</p>
+
+<p>
+<img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15">
+<img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19">
+<img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5">
+<img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
+<img src="https://img.shields.io/badge/Drizzle-ORM-C5F74F?style=flat-square&logo=drizzle&logoColor=black" alt="Drizzle ORM">
+<img src="https://img.shields.io/badge/PostgreSQL-or_PGlite-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL or PGlite">
+<img src="https://img.shields.io/badge/Playwright-E2E-2EAD33?style=flat-square" alt="Playwright E2E">
+<img src="https://img.shields.io/badge/payments-sandbox-F5A623?style=flat-square" alt="payments sandbox">
+</p>
+
+<p>
+<a href="#install"><b>Install</b></a> · <a href="#usage"><b>Usage</b></a> · <a href="#architecture"><b>Architecture</b></a> · <a href="https://github.com/Noosforge-Laboratory/noosguard"><b>NoosGuard</b></a> · <a href="#documentation"><b>Documentation</b></a> · <a href="README.vi.md"><b>Tiếng Việt</b></a>
+</p>
+
+</div>
+
+---
+
+> **Status:** v1.0. Test payments only.
+
+> **Authors:** Nguyễn Huỳnh Đăng Nhựt ([@nhdnhut](https://github.com/nhdnhut)) · Hoàng Lê Khiêm ([@hoanglekhiem1-lab](https://github.com/hoanglekhiem1-lab))
+
+> **Why we built it**
+>
+> Testing [NoosGuard](https://github.com/Noosforge-Laboratory/noosguard) properly needs a store with a real cart, stock, orders and payments. Amazoo is that store, and also where the team learned to build a complete shop.
 
 ![Storefront home page](docs/images/amazoo-home.jpg)
 
@@ -10,42 +43,66 @@ Amazoo is an Amazon-inspired online marketplace and operations platform built wi
 |---|---|---|
 | ![Product page](docs/images/amazoo-product.jpg) | ![Checkout](docs/images/amazoo-checkout.jpg) | ![Admin dashboard](docs/images/amazoo-admin.jpg) |
 
-Screenshots use the seeded demo data. Amazoo is a learning project and is not affiliated with Amazon.
+Screenshots use the seeded demo data.
 
----
+## Features
 
-## Quick Start (Local Development Mode)
+| Part | What it does |
+|---|---|
+| **Storefront** | Products, a guest cart that merges when you sign in, promo codes, wishlists |
+| **Checkout** | The server calculates every price; a double click still creates one order |
+| **Stock** | Reserved per SKU inside one transaction, so it cannot be oversold |
+| **Payment methods** | Stripe, a card gateway (Visa, Mastercard, Napas) and PayQR |
+| **Admin** | Products, orders, customers, promotions and role-based access |
+| **Operations** | Live events and an audit log |
 
-### Prerequisites
-- Node.js `>= 20.18.0` (`npm 10+`)
-- No external PostgreSQL server is required for local development — Amazoo runs an embedded PostgreSQL engine (`@electric-sql/pglite`) persisted to `./.data/postgres`, and seamlessly switches to standard `pg` (`node-postgres`) when `DATABASE_URL=postgresql://...` is provided.
+## Architecture
 
-### 1. Install Dependencies & Environment
+```mermaid
+flowchart LR
+  shop["Shopper"] --> app["Next.js 15<br/>App Router · API"]
+  admin["Admin"] --> app
+  app --> db[("PostgreSQL<br/>PGlite for development")]
+  app -- "SDK" --> ng["NoosGuard"]
+  app --> pay["Stripe · CARD · PayQR"]
+  pay -- "signed webhook" --> app
+```
+
+| Layer | Implementation |
+|---|---|
+| Interface and API | Next.js 15 App Router, React 19, Tailwind CSS |
+| Data | Drizzle ORM; PGlite on your computer, PostgreSQL when deployed |
+| Sign-in | Session tokens stored as hashes, passwords with `scrypt` |
+| Payments | One adapter per method, with verified webhook signatures |
+| Operations | Server-sent events |
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Install
+
+You need Node.js `>= 20.18.0`. PostgreSQL is not required: for development, Amazoo uses an embedded PostgreSQL (PGlite) in `./.data/postgres`, and switches to a real server when you set `DATABASE_URL=postgresql://...`.
+
 ```bash
+git clone https://github.com/Noosforge-Laboratory/amazoo.git
+cd amazoo
 cp .env.example .env
 npm install
+npm run db:setup     # create the tables and load sample data
 ```
 
-### 2. Apply Migrations & Seed Catalog / Accounts
-```bash
-npm run db:setup
-```
-This runs:
-1. `tsx src/db/migrate.ts` — Applies SQL migrations from `./drizzle/` across all 35 normalized PostgreSQL tables.
-2. `tsx src/db/seed.ts` — Ensures high-resolution JPEG product, category, and hero photography (`public/images/`) and seeds RBAC roles, test accounts, 25 multi-variant products, inventory, promotions, PayQR receiving bank account, strictly `CARD` (Visa/Mastercard/Napas) & `PAYQR` payment providers, and 6 clearly tagged `isDemo=true` sample orders.
+## Usage
 
-### 3. Run Development Server
 ```bash
 npm run dev
 ```
-Open:
-- **Customer Storefront**: `http://localhost:3000`
-- **Admin Command Center**: `http://localhost:3000/admin`
-- **Health Check**: `http://localhost:3000/api/health`
 
----
+- **Store**: `http://localhost:3000`
+- **Admin**: `http://localhost:3000/admin`
+- **Health check**: `http://localhost:3000/api/health`
 
-## Documented Development Accounts
+### Development accounts
+
+For your own computer only. Do not use these passwords anywhere else.
 
 | Role | Email | Password | Capabilities |
 | :--- | :--- | :--- | :--- |
@@ -57,11 +114,9 @@ Open:
 | `CUSTOMER` | `alex.customer@amazoo.local` | `AmazooShop!2026` | Storefront purchasing, saved addresses, personal order history |
 | `CUSTOMER` | `maria.customer@amazoo.local` | `AmazooShop!2026` | Second customer account for cross-account isolation testing |
 
-Sample Promo Codes: `WELCOME10` (10% off $50+), `SAVE25` ($25 off $150+), `AUDIO15` (15% off Audio & Headphones).
+Sample promo codes: `WELCOME10` (10% off $50+), `SAVE25` ($25 off $150+), `AUDIO15` (15% off Audio & Headphones).
 
----
-
-## Payment Provider Guide (`CARD` & `PAYQR`)
+### Payments
 
 1. Sign in as `SUPER_ADMIN` (`superadmin@amazoo.local`) and navigate to **`/admin/settings/payments`**.
 2. **Visa / Mastercard / Napas Card Gateway (`CARD`)**:
@@ -74,40 +129,57 @@ Sample Promo Codes: `WELCOME10` (10% off $50+), `SAVE25` ($25 off $150+), `AUDIO
    - At checkout, Amazoo generates an EMVCo / Napas247 QR payload with a verified CRC-16/CCITT-FALSE checksum and unique transfer reference (`PAYQR_WEBHOOK_SECRET` optional for automated bank webhook verification).
    - Unreconciled PayQR transfers stay `PENDING` until an incoming signed webhook arrives or a `FINANCE` / `SUPER_ADMIN` user reconciles it on `/admin/payments` or `/admin/orders/[id]` (marking `environmentMode = MANUAL_RECONCILED` with audit attribution).
 
----
-
-## Automated Testing
+### Tests
 
 ```bash
-# 1. TypeScript static verification
 npm run typecheck
-
-# 2. Integration & security workflow tests (isolated in-memory PGlite PostgreSQL)
-npm test
-
-# 3. Production build
+npm test              # PGlite in memory
 npm run build
-
-# 4. End-to-end Playwright browser verification (requires built app)
-npm run test:e2e
+npm run test:e2e      # Playwright, needs the build first
 ```
 
----
+### Deployment (Docker and PostgreSQL)
 
-## Production Deployment (Docker & PostgreSQL)
+1. Generate strong secrets with `openssl rand -hex 32` for `SESSION_SECRET` and `SECRETS_ENCRYPTION_KEY`.
+2. Set `APP_MODE=production`, `DATABASE_URL` and `NEXT_PUBLIC_APP_URL`.
+3. Start PostgreSQL and Amazoo. The container runs the migrations when it starts.
 
-1. Generate strong secrets (`openssl rand -hex 32`) for `SESSION_SECRET` and `SECRETS_ENCRYPTION_KEY`.
-2. Update `docker-compose.yml` or provide environment variables:
-   - `APP_MODE=production`
-   - `DATABASE_URL=postgresql://amazoo:<password>@postgres:5432/amazoo`
-   - `NEXT_PUBLIC_APP_URL=https://your-domain.com`
-3. Start PostgreSQL + Amazoo:
    ```bash
    docker compose up -d --build
    ```
-4. The container entrypoint runs `npx tsx src/db/migrate.ts` automatically before starting `next start`.
-5. Run initial RBAC & settings setup (without demo orders when `APP_MODE=production`):
+
+4. Create the roles and first settings. With `APP_MODE=production` there are no demo orders.
+
    ```bash
    docker compose exec amazoo npm run db:seed
    ```
-6. Configure real bank accounts and production gateway credentials inside `/admin/settings/payments` before flipping providers from `SANDBOX` / `UNCONFIGURED` to `PRODUCTION`.
+
+5. Configure real bank accounts and gateway credentials in `/admin/settings/payments` before switching a provider to `PRODUCTION`.
+
+## Limits
+
+- A learning and demo project. Do not take real money with it without a careful review of your own.
+- The accounts and passwords above are public. Do not use them on a server that others can reach.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Tables, stock, orders, payments and security |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+
+## Contributing
+
+Read the [contributing guide](https://github.com/Noosforge-Laboratory/.github/blob/main/CONTRIBUTING.md).
+
+## Security
+
+Please do not open a public issue for a security problem. Read the [security policy](https://github.com/Noosforge-Laboratory/.github/blob/main/SECURITY.md).
+
+## License
+
+This repository has no license yet. The team is asking every author to agree to Apache-2.0 in [pull request #10](https://github.com/Noosforge-Laboratory/amazoo/pull/10).
+
+---
+
+<p align="center"><sub>Built by <b><a href="https://github.com/Noosforge-Laboratory">Noosforge</a></b> · <a href="#top">Back to top ↑</a></sub></p>
