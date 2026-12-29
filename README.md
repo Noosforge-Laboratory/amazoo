@@ -178,7 +178,7 @@ Please do not open a public issue for a security problem. Read the [security pol
 
 ## License
 
-This repository has no license yet. The team is asking every author to agree to Apache-2.0 in [pull request #10](https://github.com/Noosforge-Laboratory/amazoo/pull/10).
+[Apache-2.0](LICENSE).
 
 ---
 

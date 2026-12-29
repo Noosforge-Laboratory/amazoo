@@ -177,7 +177,7 @@ Vui lòng không mở issue công khai cho lỗi bảo mật. Đọc [chính sá
 
 ## Giấy phép
 
-Repo chưa có giấy phép. Nhóm đang xin ý kiến mọi tác giả để dùng Apache-2.0 ở [pull request #10](https://github.com/Noosforge-Laboratory/amazoo/pull/10).
+[Apache-2.0](LICENSE).
 
 ---
 
