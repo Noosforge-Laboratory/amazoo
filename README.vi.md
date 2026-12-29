@@ -76,3 +76,7 @@ npm run test:e2e      # Playwright, cần build trước
 5. Cấu hình tài khoản ngân hàng và cổng thanh toán thật trước khi chuyển nhà cung cấp sang `PRODUCTION`.
 
 Kiến trúc chi tiết: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (tiếng Anh).
+
+## Giấy phép
+
+[Apache-2.0](LICENSE).
